@@ -16,20 +16,10 @@
  */
 package argus.model;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.logging.Logger;
 import org.apache.commons.lang3.StringUtils;
-//import tauargus.extern.dataengine.TauArgus;
-import argus.utils.TauArgusUtils;
-import argus.utils.Tokenizer;
 
 public class Variable implements Cloneable {
     

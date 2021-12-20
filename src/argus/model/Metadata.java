@@ -34,7 +34,6 @@ import java.util.logging.Logger;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import argus.utils.StrUtils;
-import argus.utils.SystemUtils;
 import argus.utils.Tokenizer;
 
 public class Metadata implements Cloneable {
