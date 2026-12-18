@@ -58,7 +58,7 @@ public class Metadata implements Cloneable {
 
 // Anco 1.6
 //    public List<Variable> variables = new ArrayList<>();
-    public List<Variable> variables = new ArrayList<Variable>();
+    public List<Variable> variables = new ArrayList<>();
     public String safeStatus = "S";
     public String unSafeStatus = "U";
     public String protectStatus = "P";
@@ -208,11 +208,11 @@ public class Metadata implements Cloneable {
 // Anco 1.6
 // Hier was een dialog om eoa reden onderdrukt
 //                } catch (ArgusException | FileNotFoundException ex) {
-                } catch (ArgusException ex) {
+                } catch (ArgusException | FileNotFoundException ex) {
   //                  JOptionPane.showMessageDialog(FrameMain.this, ex.getMessage());
-                } catch (FileNotFoundException ex) {
-  //                  JOptionPane.showMessageDialog(FrameMain.this, ex.getMessage());
-                } 
+                }
+        //                  JOptionPane.showMessageDialog(FrameMain.this, ex.getMessage());
+ 
     }
     
     public void readMicroMetadata(BufferedReader reader) throws ArgusException {
@@ -282,7 +282,7 @@ public class Metadata implements Cloneable {
                                     variable.distanceFunction[i] = variable.distanceFunction[i - 1];
                                 }
                             } else {
-                                variable.distanceFunction[i] = Integer.valueOf(token);
+                                variable.distanceFunction[i] = Integer.parseInt(token);
                             }
                         }
                         break;
@@ -420,7 +420,7 @@ public class Metadata implements Cloneable {
                                     variable.distanceFunction[i] = variable.distanceFunction[i - 1];
                                 }
                             } else {
-                                variable.distanceFunction[i] = Integer.valueOf(token);
+                                variable.distanceFunction[i] = Integer.parseInt(token);
                             }
                         }
                         break;
@@ -579,7 +579,7 @@ public class Metadata implements Cloneable {
                         String hrcFileName = StrUtils.replaceExtension(fileName, variable.index + "_New.HRC");
 //                        writeHrcFile(variable, hrcFileName, leadingString);
                         writer.println("    <HIERCODELIST> " + StrUtils.quote(hrcFileName));
-                        writer.println("    <HIERLEADSTRING> " + StrUtils.quote("@"));
+                        writer.println("    <HIERLEADSTRING> " + StrUtils.quote(leadingString));
                     } else if (variable.hierarchical == Variable.HIER_LEVELS) {
                         writer.print("    <HIERLEVELS>");
                         for (int j = 0; j < Variable.MAX_NUMBER_OF_HIER_LEVELS; j++) {
@@ -658,11 +658,10 @@ public class Metadata implements Cloneable {
     }
 
     public void write(String fileName, Writer w) throws IOException, ArgusException {
-// Anco 1.6
+        try (// Anco 1.6
 // try with resources verwijderd.        
 //        try (PrintWriter writer = new PrintWriter(w)) {
-        PrintWriter writer = null;
-        try {  writer = new PrintWriter(w);
+        PrintWriter writer = new PrintWriter(w)) {           
             if (dataFileType == DATA_FILE_TYPE_FREE) {
                 writer.println("   <SEPARATOR> " + StrUtils.quote(fieldSeparator));
             }
@@ -678,7 +677,6 @@ public class Metadata implements Cloneable {
                 writeVariable(dataFileType, dataOrigin, fileName, writer, variable);
             }
         }
-        finally {writer.close();}
     }
 
     public void write(String fileName) {
@@ -686,11 +684,9 @@ public class Metadata implements Cloneable {
             write(fileName, new BufferedWriter(new FileWriter(new File(fileName))));
 // anco 1            
 //        } catch (ArgusException | IOException ex) {
-          } catch (ArgusException ex) {
+          } catch (ArgusException | IOException ex) {
             logger.log(Level.SEVERE, null, ex);
-          } catch (IOException ex) {
-            logger.log(Level.SEVERE, null, ex);
-        }
+          }
     }
 
     public void verify() throws ArgusException {
@@ -997,8 +993,10 @@ public class Metadata implements Cloneable {
     public Object clone() throws CloneNotSupportedException {
         Metadata metadata = (Metadata)super.clone(); 
 
-        metadata.variables = (ArrayList<Variable>)((ArrayList<Variable>)variables).clone();
-        
+        //metadata.variables = (ArrayList<Variable>)((ArrayList<Variable>)variables).clone();
+        metadata.variables = new ArrayList<>();
+        for (Variable var : variables) metadata.variables.add(var);
+
         return metadata;
     }
 }
